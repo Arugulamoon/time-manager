@@ -28,7 +28,7 @@ func TestFormatEvent(t *testing.T) {
 		},
 		{
 			&Event{
-				Calendar: &Calendar{Name: "Primary"},
+				Calendar: &calendar.CalendarListEntry{Summary: "Primary"},
 				GCalEvent: &calendar.Event{
 					Summary: "With Times",
 					Start: &calendar.EventDateTime{

@@ -30,17 +30,9 @@ func main() {
 	gcalsvc := gcal.NewGCalService(client)
 	eventLister := eventreader.NewEventLister(gcalsvc.Events)
 
-	gcalendars, err := gcalsvc.CalendarList.List().Do()
+	cals, err := gcalsvc.CalendarList.List().Do()
 	if err != nil {
 		log.Fatalf("Unable to retrieve user's calendars: %v", err)
-	}
-
-	calendars := make([]*eventreader.Calendar, 0)
-	for _, gcalendar := range gcalendars.Items {
-		calendars = append(calendars, &eventreader.Calendar{
-			Id:   gcalendar.Id,
-			Name: gcalendar.Summary,
-		})
 	}
 
 	// https://gobyexample.com/command-line-subcommands
@@ -48,20 +40,20 @@ func main() {
 	cmd := os.Args[1]
 	switch cmd {
 	case "today":
-		schedule := eventLister.TodaySchedule(calendars)
+		schedule := eventLister.TodaySchedule(cals.Items)
 		output := eventreader.PrintDailySchedule(schedule)
 		fmt.Print(output)
 	case "tomorrow":
-		schedule := eventLister.TomorrowSchedule(calendars)
+		schedule := eventLister.TomorrowSchedule(cals.Items)
 		output := eventreader.PrintDailySchedule(schedule)
 		fmt.Print(output)
 	case "upcoming":
-		schedule := eventLister.UpcomingSchedule(calendars)
+		schedule := eventLister.UpcomingSchedule(cals.Items)
 		fmt.Print(eventreader.PrintUpcomingSchedule(schedule))
 	case "follow":
 		followCmd.Parse(os.Args[2:])
 		for {
-			schedule := eventLister.UpcomingSchedule(calendars)
+			schedule := eventLister.UpcomingSchedule(cals.Items)
 			output := eventreader.PrintUpcomingSchedule(schedule)
 			terminal.Print(output, refreshFreq)
 		}

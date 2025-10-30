@@ -42,18 +42,18 @@ func NewEventLister(service *calendar.EventsService) *EventLister {
 	}
 }
 
-func (el *EventLister) TodaySchedule(cals []*Calendar) *DailySchedule {
+func (el *EventLister) TodaySchedule(cals []*calendar.CalendarListEntry) *DailySchedule {
 	return el.DailySchedule("Today", time.Now(), cals)
 }
 
-func (el *EventLister) TomorrowSchedule(cals []*Calendar) *DailySchedule {
+func (el *EventLister) TomorrowSchedule(cals []*calendar.CalendarListEntry) *DailySchedule {
 	return el.DailySchedule("Tomorrow", time.Now().AddDate(0, 0, 1), cals)
 }
 
 func (el *EventLister) DailySchedule(
 	title string,
 	day time.Time,
-	cals []*Calendar,
+	cals []*calendar.CalendarListEntry,
 ) *DailySchedule {
 	defer timeTrack(time.Now(), "Fetching events")
 
@@ -72,7 +72,7 @@ func (el *EventLister) DailySchedule(
 }
 
 func (el *EventLister) UpcomingSchedule(
-	cals []*Calendar,
+	cals []*calendar.CalendarListEntry,
 ) *UpcomingSchedule {
 	defer timeTrack(time.Now(), "Fetching events")
 
@@ -99,7 +99,7 @@ func (el *EventLister) UpcomingSchedule(
 }
 
 func (el *EventLister) fetchCalendar(
-	cal *Calendar,
+	cal *calendar.CalendarListEntry,
 	sched *DailySchedule,
 	wg *sync.WaitGroup,
 ) {
@@ -115,7 +115,10 @@ func (el *EventLister) fetchCalendar(
 	}()
 }
 
-func (el *EventLister) fetchAllDayEvents(cal *Calendar, sched *DailySchedule) {
+func (el *EventLister) fetchAllDayEvents(
+	cal *calendar.CalendarListEntry,
+	sched *DailySchedule,
+) {
 	dayStart := beginningOfDay(sched.day)
 	eventLister := el.service.List(cal.Id).
 		TimeMin(dayStart.Format(time.RFC3339)).
@@ -134,7 +137,10 @@ func (el *EventLister) fetchAllDayEvents(cal *Calendar, sched *DailySchedule) {
 	}
 }
 
-func (el *EventLister) fetchEvents(cal *Calendar, sched *DailySchedule) {
+func (el *EventLister) fetchEvents(
+	cal *calendar.CalendarListEntry,
+	sched *DailySchedule,
+) {
 	eventLister := el.service.List(cal.Id).
 		TimeMin(offsetBeginningOfDay(sched.day).Format(time.RFC3339)).
 		TimeMax(offsetBeginningOfDay(sched.day.Add(time.Hour * 24)).Format(time.RFC3339)).

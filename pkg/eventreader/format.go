@@ -19,17 +19,19 @@ func PrintUpcomingSchedule(upcomingSchedule *UpcomingSchedule) string {
 }
 
 func PrintDailySchedule(dailySchedule *DailySchedule) string {
-	output := fmt.Sprintf("%s [%s]:\n", dailySchedule.title, dailySchedule.day.Format(DATE_FORMAT))
+	output := fmt.Sprintf("%s [%s]:\n",
+		dailySchedule.title, dailySchedule.day.Format(DATE_FORMAT))
 
 	for _, allDayEvent := range dailySchedule.allDayEvents {
-		output += fmt.Sprintf("%s [%s]\n", allDayEvent.GCalEvent.Summary, allDayEvent.Calendar.Name)
+		output += fmt.Sprintf("%s [%s]\n",
+			allDayEvent.GCalEvent.Summary, allDayEvent.Calendar.Summary)
 	}
 
 	for _, event := range dailySchedule.events {
 		formattedEvent := formatEvent(&event)
 		now := time.Now()
 		if event.End.Before(now) {
-			output += color.CyanString(formattedEvent)
+			output += color.CyanString("\x1b[9m" + formattedEvent + "\x1b[0m")
 			output += fmt.Sprintln()
 		} else if event.Start.Before(now) && event.End.After(now) {
 			output += color.GreenString(formattedEvent)
@@ -56,7 +58,7 @@ func formatEvent(event *Event) string {
 
 	return fmt.Sprintf("%s %v [%s]",
 		formatStartEndTimes(formatTime(event.Start), formatTime(event.End)),
-		event.GCalEvent.Summary, event.Calendar.Name)
+		event.GCalEvent.Summary, event.Calendar.Summary)
 }
 
 func formatStartEndTimes(startTime, endTime formattedTime) string {

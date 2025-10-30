@@ -7,22 +7,18 @@ import (
 	"google.golang.org/api/calendar/v3"
 )
 
-type Calendar struct {
-	Id, Name string
-}
-
 type AllDayEvent struct {
-	*Calendar
+	Calendar  *calendar.CalendarListEntry
 	GCalEvent *calendar.Event
 }
 
 type Event struct {
-	*Calendar
+	Calendar   *calendar.CalendarListEntry
 	GCalEvent  *calendar.Event
 	Start, End time.Time
 }
 
-func NewEvent(calendar *Calendar, gcalEvent *calendar.Event) Event {
+func NewEvent(calendar *calendar.CalendarListEntry, gcalEvent *calendar.Event) Event {
 	start, err := time.Parse(time.RFC3339, gcalEvent.Start.DateTime)
 	if err != nil {
 		log.Fatal(err)
