@@ -13,7 +13,10 @@ func NewGCalService(client *http.Client) *calendar.Service {
 	svc, err := calendar.NewService(context.Background(),
 		option.WithHTTPClient(client),
 		// TODO: Can remove Scopes here?
-		option.WithScopes(calendar.CalendarReadonlyScope, calendar.CalendarEventsScope))
+		option.WithScopes(
+			calendar.CalendarReadonlyScope,
+			calendar.CalendarEventsScope,
+		))
 	if err != nil {
 		log.Fatalf("Unable to create Calendar service: %v", err)
 	}

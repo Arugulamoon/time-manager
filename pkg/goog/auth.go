@@ -12,7 +12,6 @@ import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 	"google.golang.org/api/calendar/v3"
-	"google.golang.org/api/tasks/v1"
 )
 
 const CREDENTIALS_PATH = "credentials.json"
@@ -27,8 +26,6 @@ func GetClient() *http.Client {
 	cfg, err := google.ConfigFromJSON(jsonKey,
 		calendar.CalendarReadonlyScope,
 		calendar.CalendarEventsScope,
-		tasks.TasksReadonlyScope,
-		tasks.TasksScope,
 	)
 	if err != nil {
 		log.Fatalf("Unable to parse client secret file to config: %v", err)

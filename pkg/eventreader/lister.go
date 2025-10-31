@@ -42,11 +42,15 @@ func NewEventLister(service *calendar.EventsService) *EventLister {
 	}
 }
 
-func (el *EventLister) TodaySchedule(cals []*calendar.CalendarListEntry) *DailySchedule {
+func (el *EventLister) TodaySchedule(
+	cals []*calendar.CalendarListEntry,
+) *DailySchedule {
 	return el.DailySchedule("Today", time.Now(), cals)
 }
 
-func (el *EventLister) TomorrowSchedule(cals []*calendar.CalendarListEntry) *DailySchedule {
+func (el *EventLister) TomorrowSchedule(
+	cals []*calendar.CalendarListEntry,
+) *DailySchedule {
 	return el.DailySchedule("Tomorrow", time.Now().AddDate(0, 0, 1), cals)
 }
 
@@ -120,19 +124,19 @@ func (el *EventLister) fetchAllDayEvents(
 	sched *DailySchedule,
 ) {
 	dayStart := beginningOfDay(sched.day)
-	eventLister := el.service.List(cal.Id).
+	events, err := el.service.List(cal.Id).
 		TimeMin(dayStart.Format(time.RFC3339)).
 		TimeMax(dayStart.AddDate(0, 0, 1).Format(time.RFC3339)).
-		SingleEvents(true)
-	gcalEvents, err := eventLister.Do()
+		SingleEvents(true).
+		Do()
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	for _, gcalEvent := range gcalEvents.Items {
-		if emptyDateTime(gcalEvent.Start) && emptyDateTime(gcalEvent.End) {
+	for _, event := range events.Items {
+		if emptyDateTime(event.Start) && emptyDateTime(event.End) {
 			sched.allDayEvents = append(sched.allDayEvents,
-				AllDayEvent{Calendar: cal, GCalEvent: gcalEvent})
+				AllDayEvent{Calendar: cal, GCalEvent: event})
 		}
 	}
 }
@@ -141,18 +145,18 @@ func (el *EventLister) fetchEvents(
 	cal *calendar.CalendarListEntry,
 	sched *DailySchedule,
 ) {
-	eventLister := el.service.List(cal.Id).
+	events, err := el.service.List(cal.Id).
 		TimeMin(offsetBeginningOfDay(sched.day).Format(time.RFC3339)).
 		TimeMax(offsetBeginningOfDay(sched.day.Add(time.Hour * 24)).Format(time.RFC3339)).
-		SingleEvents(true)
-	gcalEvents, err := eventLister.Do()
+		SingleEvents(true).
+		Do()
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	for _, gcalEvent := range gcalEvents.Items {
-		if !emptyDateTime(gcalEvent.Start) && !emptyDateTime(gcalEvent.End) {
-			sched.events = append(sched.events, NewEvent(cal, gcalEvent))
+	for _, event := range events.Items {
+		if !emptyDateTime(event.Start) && !emptyDateTime(event.End) {
+			sched.events = append(sched.events, NewEvent(cal, event))
 		}
 	}
 }
