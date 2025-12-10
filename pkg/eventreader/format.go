@@ -23,8 +23,14 @@ func PrintDailySchedule(dailySchedule *DailySchedule) string {
 		dailySchedule.title, dailySchedule.day.Format(DATE_FORMAT))
 
 	for _, allDayEvent := range dailySchedule.allDayEvents {
+		cal := ""
+		if allDayEvent.Calendar.Description != "" {
+			cal = fmt.Sprintf("%s: ", allDayEvent.Calendar.Description)
+		}
+		cal += allDayEvent.Calendar.Summary
 		output += fmt.Sprintf("%s [%s]\n",
-			allDayEvent.GCalEvent.Summary, allDayEvent.Calendar.Summary)
+			allDayEvent.GCalEvent.Summary,
+			cal)
 	}
 
 	for _, event := range dailySchedule.events {
@@ -51,14 +57,15 @@ type formattedTime struct {
 }
 
 func formatEvent(event *Event) string {
-	// TODO: This no longer is possible? since all day events parsed out. if so, also delete or move test
-	if emptyDateTime(event.GCalEvent.Start) && emptyDateTime(event.GCalEvent.End) {
-		return event.GCalEvent.Summary
+	cal := ""
+	if event.Calendar.Description != "" {
+		cal = fmt.Sprintf("%s: ", event.Calendar.Description)
 	}
-
-	return fmt.Sprintf("%s %v [%s]",
+	cal += event.Calendar.Summary
+	return fmt.Sprintf("%s %s [%s]",
 		formatStartEndTimes(formatTime(event.Start), formatTime(event.End)),
-		event.GCalEvent.Summary, event.Calendar.Summary)
+		event.GCalEvent.Summary,
+		cal)
 }
 
 func formatStartEndTimes(startTime, endTime formattedTime) string {
